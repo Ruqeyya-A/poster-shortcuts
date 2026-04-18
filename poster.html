@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ctrl Qısayolları – 40×70 Print</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* Page bg — same as poster bg so the frame blends */
+  body {
+    background: #dde5ee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 30px 0;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  /*
+    40 × 70 cm → ratio 4:7
+    We render at 560 × 980 px (screen preview).
+    @print uses real cm measurements.
+  */
+  .poster {
+    width: 560px;
+    height: 980px;
+    background: #e8eff7;          /* soft blue-grey ~10% tint – research-backed */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 64px rgba(30,50,90,0.18);
+    overflow: hidden;
+  }
+
+
+
+  /* ── Frame border ── */
+  .poster::before {
+    content: '';
+    position: absolute;
+    inset: 30px 40px;
+    border: 8px solid #1e3a5f;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* ── Inner content lives inside the frame ── */
+  .inner {
+    margin: 30px 40px;            /* same as frame inset */
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  /* ===== COMPACT HEADER ===== */
+  .header {
+    background: #1e3a5f;
+    border-radius: 10px 10px 0 0;
+    padding: 10px 20px 10px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .header::after {
+    content: 'CTRL';
+    position: absolute;
+    right: -10px; top: -20px;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 90px;
+    color: rgba(255,255,255,0.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-left { flex: 1; }
+
+  .eyebrow {
+    display: inline-block;
+    background: #ff6b35;
+    color: #fff;
+    font-weight: 800;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-bottom: 7px;
+  }
+
+  .main-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1.1;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .main-title .hl { color: #ffd60a; }
+
+  .sub-title {
+    color: rgba(255,255,255,0.45);
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .deco-keys {
+    display: flex;
+    gap: 5px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  .dk {
+    width: 30px; height: 30px;
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+    border-bottom: 3px solid rgba(0,0,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800; font-size: 11px;
+    color: rgba(255,255,255,0.45);
+  }
+
+  .dk.big {
+    width: 56px; font-size: 9px;
+    letter-spacing: 0.06em;
+    color: #ffd60a;
+    border-color: rgba(255,214,10,0.25);
+    background: rgba(255,214,10,0.06);
+  }
+
+  /* ===== SHORTCUTS TABLE ===== */
+  .shortcuts {
+    flex: 1;
+    background: rgba(185,205,228,0.7);
+    border-radius: 0 0 10px 10px;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 20px 10px;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(60,100,160,0.1);
+    gap: 14px;
+    flex: 1;
+  }
+
+  .row:last-child { border-bottom: none; }
+
+  .row-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    color: #b0bbc9;
+    width: 18px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .combo {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    width: 110px;
+    flex-shrink: 0;
+  }
+
+  .key {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border-bottom: 2px solid rgba(0,0,0,0.16);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .key.ctrl-key {
+    background: #1e3a5f;
+    color: #fff;
+    border-bottom-color: rgba(0,0,0,0.35);
+  }
+
+  .plus { font-weight: 900; font-size: 11px; color: #a0aab5; }
+
+  .key.letter {
+    min-width: 28px;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  .divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(60,100,160,0.15);
+    flex-shrink: 0;
+  }
+
+  .info {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .emoji { font-size: 18px; width: 28px; text-align: center; flex-shrink: 0; }
+
+  .action {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    color: #1e3a5f;
+    line-height: 1.2;
+  }
+
+  .desc {
+    font-size: 10px;
+    font-weight: 600;
+    color: #7a8fa5;
+    margin-top: 1px;
+  }
+
+  /* Coloured letter keys */
+  .key.letter.c1  { background: #e05a2b; color:#fff; border-bottom-color:#a83d18; }
+  .key.letter.c2  { background: #6d28d9; color:#fff; border-bottom-color:#4e1da0; }
+  .key.letter.c3  { background: #be1848; color:#fff; border-bottom-color:#8a0f31; }
+  .key.letter.c4  { background: #d4aa00; color:#1e3a5f; border-bottom-color:#9c7d00; }
+  .key.letter.c5  { background: #0a7a56; color:#fff; border-bottom-color:#065539; }
+  .key.letter.c6  { background: #0a6fa8; color:#fff; border-bottom-color:#054f7a; }
+  .key.letter.c7  { background: #7c3aed; color:#fff; border-bottom-color:#5820b8; }
+  .key.letter.c8  { background: #d4620a; color:#fff; border-bottom-color:#9c4505; }
+  .key.letter.c9  { background: #0a8a5a; color:#fff; border-bottom-color:#05603c; }
+  .key.letter.c10 { background: #0882a0; color:#fff; border-bottom-color:#055e74; }
+  .key.letter.c11 { background: #4f46e5; color:#fff; border-bottom-color:#3530b0; }
+
+  /* ===== FOOTER TIP ===== */
+  .footer {
+    background: #1e3a5f;
+    border-radius: 8px;
+    padding: 12px 18px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .footer-icon { font-size: 20px; flex-shrink: 0; }
+
+  .footer-text {
+    color: rgba(255,255,255,0.5);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .footer-text b { color: #ffd60a; font-weight: 800; }
+
+  .footer-badge {
+    flex-shrink: 0;
+    background: #ff6b35;
+    color: #fff;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 5px 10px;
+    border-radius: 100px;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { background: #e8eff7; padding: 0; margin: 0; }
+    .poster { width: 40cm; height: 70cm; box-shadow: none; }
+    .poster::before { inset: 1.5cm 2cm; }
+    .inner { margin: 1.5cm 2cm; }
+    .export-btn { display: none; }
+  }
+
+  .export-btn {
+    display: block;
+    margin: 18px auto 0;
+    padding: 10px 28px;
+    background: #1e3a5f;
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 14px rgba(30,58,95,0.3);
+  }
+  .export-btn:hover { background: #2a5080; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="inner">
+
+    <div class="header">
+      <div class="header-row">
+        <div class="header-left">
+          <div class="eyebrow">Klaviatura · Qısayollar</div>
+          <div class="main-title">CTRL ilə <span class="hl">Daha Sürətli Ol!</span></div>
+          <div class="sub-title">11 vacib kombinasiya — hər gün istifadə edilən</div>
+        </div>
+        <div class="deco-keys">
+          <div class="dk big">Ctrl</div>
+          <div class="dk">+</div>
+          <div class="dk">?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shortcuts">
+
+      <div class="row">
+        <div class="row-num">01</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c1">C</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">📋</div><div><div class="action">Kopyala</div><div class="desc">Seçilmişi yaddaşa köçürür</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">02</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c2">V</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">📌</div><div><div class="action">Yapışdır</div><div class="desc">Kopyalanmışı yerinə qoyur</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">03</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c3">X</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">✂️</div><div><div class="action">Kəs</div><div class="desc">Seçilmişi kəsib aparır</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">04</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c4">Z</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">↩️</div><div><div class="action">Geri Al</div><div class="desc">Son addımı ləğv edir</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">05</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c5">Y</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">↪️</div><div><div class="action">Yenidən Et</div><div class="desc">Ləğv edilmiş addımı qaytarır</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">06</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c6">S</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">💾</div><div><div class="action">Saxla</div><div class="desc">Faylı dərhal saxlayır</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">07</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c7">A</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">🔲</div><div><div class="action">Hamısını Seç</div><div class="desc">Bütün məzmunu seçir</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">08</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c8">F</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">🔍</div><div><div class="action">Tap</div><div class="desc">Söz və ya hərfi axtarır</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">09</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c9">T</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">🗂️</div><div><div class="action">Yeni Tab Aç</div><div class="desc">Brauzerdə yeni səhifə açır</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">10</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c10">W</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">✖️</div><div><div class="action">Tabı Bağla</div><div class="desc">Aktiv tabı bağlayır</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">11</div>
+        <div class="combo"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key letter c11">P</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">🖨️</div><div><div class="action">Çap Et</div><div class="desc">Çap pəncərəsini açır</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="row-num">12</div>
+        <div class="combo" style="gap:2px;"><div class="key ctrl-key">Ctrl</div><div class="plus">+</div><div class="key ctrl-key" style="font-size:7px;">Shift</div><div class="plus">+</div><div class="key letter c9">T</div></div>
+        <div class="divider"></div>
+        <div class="info"><div class="emoji">🔄</div><div><div class="action">Tabı Bərpa Et</div><div class="desc">Bağlanmış tabı yenidən açır</div></div></div>
+      </div>
+
+    </div><!-- /shortcuts -->
+
+    <div class="footer">
+      <div class="footer-icon">💡</div>
+      <div class="footer-text"><b>Məsləhət:</b> Hər gün 2–3 qısayol işlət — bir həftəyə hamısını əzbərləyəcəksən!</div>
+      <div class="footer-badge">11 QISAYOL</div>
+    </div>
+
+  </div><!-- /inner -->
+</div>
+</body>
+</html>
